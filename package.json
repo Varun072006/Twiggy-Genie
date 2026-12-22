@@ -15,17 +15,27 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx src/server/db/seed.ts"
+    "db:seed": "tsx src/server/db/seed.ts",
+    "eval": "tsx evals/run.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/groq": "^4.0.101",
+    "@ai-sdk/react": "^4.0.213",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "ai": "^7.1.17",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
     "mcp-handler": "^2.6.0",
     "next": "^16.5.3",
+    "postgres": "^4.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {

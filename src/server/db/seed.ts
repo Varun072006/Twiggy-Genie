@@ -2,7 +2,7 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { sql } from "drizzle-orm";
-import { getDb, schema } from "./index";
+import { closeDb, getDb, schema } from "./index";
 
 interface RawRestaurant {
   id: string;
@@ -116,7 +116,11 @@ async function seed() {
   console.log("Seed complete.");
 }
 
-seed().catch((err) => {
-  console.error("Seed failed:", err);
-  process.exit(1);
-});
+seed()
+  .catch((err) => {
+    console.error("Seed failed:", err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await closeDb();
+  });

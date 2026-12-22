@@ -1,35 +1,71 @@
 import { NextResponse } from "next/server";
+import { getAuth } from "@/server/auth";
 import { isTwiggyError, TwiggyError } from "@/server/domain/errors";
 import {
   extractBearerToken,
   verifyBearerToken,
 } from "@/server/services/tokens";
 
-export async function requireApiUser(req: Request): Promise<{
+export interface AuthenticatedApiUser {
   userId: string;
-  tokenId: string;
-}> {
+  authMethod: "bearer" | "session";
+  tokenId?: string;
+  rawBearerToken?: string;
+}
+
+/**
+ * Authenticates via Bearer token (MCP / eval / REST clients) OR Better Auth
+ * session cookie (web browser). Strictly isolates data by `userId`.
+ */
+export async function requireApiUser(
+  req: Request,
+): Promise<AuthenticatedApiUser> {
   const token = extractBearerToken(req.headers.get("authorization"));
-  if (!token) {
-    throw new TwiggyError(
-      "UNAUTHORIZED",
-      "Missing Bearer token in Authorization header.",
-      {
-        status: 401,
-        hint: "Pass `Authorization: Bearer <token>`. You can mint a test token via POST /api/eval/token.",
-      },
-    );
+  if (token) {
+    const verified = await verifyBearerToken(token);
+    if (!verified) {
+      throw new TwiggyError(
+        "UNAUTHORIZED",
+        "Invalid, revoked, or expired Bearer token.",
+        {
+          status: 401,
+          hint: "Mint a fresh token via POST /api/eval/token or your profile token settings.",
+        },
+      );
+    }
+    return {
+      userId: verified.userId,
+      authMethod: "bearer",
+      tokenId: verified.tokenId,
+      rawBearerToken: token,
+    };
   }
 
-  const verified = await verifyBearerToken(token);
-  if (!verified) {
-    throw new TwiggyError("UNAUTHORIZED", "Invalid, revoked, or expired token.", {
+  // Fallback to Better Auth session cookie for web requests.
+  if (process.env.DATABASE_URL) {
+    try {
+      const session = await getAuth().api.getSession({
+        headers: req.headers,
+      });
+      if (session?.user?.id) {
+        return {
+          userId: session.user.id,
+          authMethod: "session",
+        };
+      }
+    } catch {
+      // Fall through to UNAUTHORIZED below.
+    }
+  }
+
+  throw new TwiggyError(
+    "UNAUTHORIZED",
+    "Authentication required. Sign in or provide a Bearer token.",
+    {
       status: 401,
-      hint: "Mint a fresh token via POST /api/eval/token or your account token settings.",
-    });
-  }
-
-  return { userId: verified.userId, tokenId: verified.tokenId };
+      hint: "Log in on the web app, or pass `Authorization: Bearer <token>` (mint one via POST /api/eval/token).",
+    },
+  );
 }
 
 export function handleApiError(err: unknown): NextResponse {

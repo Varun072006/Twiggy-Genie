@@ -1,0 +1,281 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "mode": "mcp",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 3876,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 18 restaurants"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1328,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 7 restaurants"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1288,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1435,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 18 restaurants"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1322,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1228,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1333,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 18 restaurants"
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1331,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 3 restaurants"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1334,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 8 restaurants"
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1208,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1433,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 19 restaurants"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1435,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1434,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 5 restaurants"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1431,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 12 restaurants"
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1365,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 1 restaurants"
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1198,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 8 restaurants"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1229,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1481,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 15 restaurants"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1342,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1431,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1344,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 16 restaurants"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1215,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 4 restaurants"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1509,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 10 restaurants"
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1261,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 0 restaurants"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 1326,
+      "estimatedCostUsd": 0,
+      "notes": "MCP mode returned 18 restaurants"
+    }
+  ]
+}

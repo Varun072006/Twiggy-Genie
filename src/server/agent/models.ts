@@ -1,0 +1,42 @@
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
+import type { LanguageModel } from "ai";
+
+export interface ModelCandidate {
+  id: string;
+  provider: "google" | "groq";
+  model: LanguageModel;
+}
+
+/**
+ * Builds the prioritized model chain: Gemini Flash first, Groq as fallback.
+ * Checks both GEMINI_API_KEY and GOOGLE_GENERATIVE_AI_API_KEY.
+ */
+export function getModelCandidates(): ModelCandidate[] {
+  const candidates: ModelCandidate[] = [];
+
+  const geminiKey =
+    process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (geminiKey) {
+    const google = createGoogleGenerativeAI({ apiKey: geminiKey });
+    const modelId = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    candidates.push({
+      id: modelId,
+      provider: "google",
+      model: google(modelId),
+    });
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    const groq = createGroq({ apiKey: groqKey });
+    const modelId = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    candidates.push({
+      id: modelId,
+      provider: "groq",
+      model: groq(modelId),
+    });
+  }
+
+  return candidates;
+}

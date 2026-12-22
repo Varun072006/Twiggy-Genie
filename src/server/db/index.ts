@@ -1,25 +1,52 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import * as schema from "./schema";
 
-let cachedDb: NeonHttpDatabase<typeof schema> | null = null;
+export type DbClient = PostgresJsDatabase<typeof schema>;
+
+const globalForDb = globalThis as unknown as {
+  __twiggyPgClient?: ReturnType<typeof postgres>;
+  __twiggyDb?: DbClient;
+};
 
 /**
- * Lazily initializes the Neon HTTP Drizzle client so importing modules during
- * Next.js build or unit tests does not throw when DATABASE_URL is absent.
+ * Lazily initializes Drizzle over `postgres.js`, supporting Supabase Postgres
+ * (direct, session pooler, or transaction pooler on port 6543), Neon Postgres,
+ * and local Postgres without throwing during builds when DATABASE_URL is absent.
  */
-export function getDb(): NeonHttpDatabase<typeof schema> {
-  if (cachedDb) return cachedDb;
+export function getDb(): DbClient {
+  if (globalForDb.__twiggyDb) return globalForDb.__twiggyDb;
+
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "DATABASE_URL is not set. Copy .env.example to .env and configure your Neon Postgres connection string.",
+      "DATABASE_URL is not set. Copy .env.example to .env and configure your Supabase (or Postgres) connection string.",
     );
   }
-  const sql = neon(url);
-  cachedDb = drizzle(sql, { schema });
-  return cachedDb;
+
+  const isLocal = /@(?:localhost|127\.0\.0\.1)(?::|\/)/i.test(url);
+  const client = postgres(url, {
+    // Required for Supabase Transaction Pooler (Supavisor, port 6543) & PgBouncer.
+    prepare: false,
+    // Keep serverless connection footprint small.
+    max: process.env.VERCEL ? 1 : 5,
+    idle_timeout: 20,
+    connect_timeout: 15,
+    ...(isLocal ? {} : { ssl: "require" }),
+  });
+
+  const db = drizzle(client, { schema });
+  globalForDb.__twiggyPgClient = client;
+  globalForDb.__twiggyDb = db;
+  return db;
 }
 
-export type DbClient = NeonHttpDatabase<typeof schema>;
+export async function closeDb(): Promise<void> {
+  if (globalForDb.__twiggyPgClient) {
+    await globalForDb.__twiggyPgClient.end({ timeout: 5 });
+    globalForDb.__twiggyPgClient = undefined;
+    globalForDb.__twiggyDb = undefined;
+  }
+}
+
 export { schema };

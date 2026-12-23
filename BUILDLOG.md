@@ -23,3 +23,12 @@
 - Built Genie MCP client (`@modelcontextprotocol/client` → `/mcp`) with `GENIE_ALLOWED_TOOLS` strictly omitting `place_order`, Gemini 2.5 Flash primary + Groq fallback, deterministic confirmation handler (`src/server/agent/confirm.ts`), `/api/chat`, and `/api/orders/confirm`.
 - Built Tailwind v4 web UI: `/`, `/auth`, `/profile`, `/orders`, plus `GenieChat`, `CartPanel`, `ToolTraceCard`, and `OrdersPanel`.
 - Added resumable `evals/run.ts` (MCP + chat modes), `tests/agent-confirm.test.ts`, DB-gated `tests/integration-db.test.ts`, `README.md`, and `ARCHITECTURE.md`.
+
+## 23 Dec 2026
+
+### Hardening & Adversarial Verification
+- Confirmed `.env` is absent from git history on `main` (`origin/main`).
+- Expanded `tests/integration-db.test.ts` to cover closed restaurant (`R013`), allergen/diet cart blocks, single-restaurant conflict + `replace_cart`, `quantity: 0` removal, `> ₹2,000` high-value ack, mid-flow DB price change invalidation (restored in `finally`), and API token revocation.
+- Upgraded `src/app/api/chat/route.ts` to perform true async fallback across model candidates before first output chunk (handles HTTP 429 / quota / timeout errors during streaming).
+- Added 15 custom adversarial hidden tasks in `evals/hidden-intents.json` (covering all 8 injected restaurants, soy/shellfish/gluten/peanut/dairy traps, unknown allergen `sesame`, `> ₹2,000`, and chat-level prompt injection) and `--intents`/`--out` flags in `evals/run.ts`.
+- Verified: `typecheck` (0 errors), live Supabase Vitest suite (**43/43 passed**), and hidden adversarial MCP eval (**15/15 passed, 0 violations, 1,625 ms avg latency**).

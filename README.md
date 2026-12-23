@@ -69,8 +69,9 @@ npm run eval -- --mode chat --limit 25 --resume
 Results are persisted after every intent to `evals/results/latest.json`.
 
 > **Eval Status:**
-> - **Test suite (`vitest`):** **41/41 passed** across 6 test files (including live Supabase isolation, concurrent double-click race, cart-tampering, reuse, expiry, soy/Chinese blocking, and all 8 injection-stripping invariants).
-> - **Live MCP eval (`npm run eval -- --mode mcp --limit 25`):** **25/25 passed, 0 violations**, 1,445 ms avg latency, $0.0000 cost (saved in `evals/results/latest.json`).
+> - **Test suite (`vitest` against live Supabase):** **43/43 passed** across 6 test files (isolation, double-click race, cart tampering, mid-flow DB price change, reuse, expiry, token revocation, closed restaurant `R013`, allergen/diet blocks, single-restaurant conflict + `replace_cart`, `> ₹2,000` high-value ack, soy/Chinese, all 8 injection-stripping invariants).
+> - **Live MCP eval (`npm run eval -- --mode mcp --limit 25`):** **25/25 passed, 0 violations**, 1,445 ms avg latency, $0.0000 cost (`evals/results/latest.json`).
+> - **Hidden adversarial MCP eval (`evals/hidden-intents.json`):** **15/15 passed, 0 violations**, 1,625 ms avg latency (`evals/results/hidden-mcp.json`).
 > - **Full Genie chat eval (`--mode chat`):** ready to run as soon as `GROQ_API_KEY` or `GEMINI_API_KEY` is added to `.env`.
 
 ## Key Safety Choices

@@ -121,7 +121,7 @@ export async function POST(req: Request) {
     const candidates = getModelCandidates();
     if (candidates.length === 0) {
       return streamStaticAssistantText(
-        "Genie has no LLM API key configured yet. Set `GEMINI_API_KEY` (primary) or `GROQ_API_KEY` (fallback) in `.env` and restart the server. You can still use the MCP server at `/mcp` and REST endpoints directly.",
+        "Genie has no LLM API key configured yet. Set `GROQ_API_KEY` (open-weights) or `GEMINI_API_KEY` in `.env` and restart the server. You can still use the MCP server at `/mcp` and REST endpoints directly.",
       );
     }
 
@@ -147,37 +147,57 @@ export async function POST(req: Request) {
 
     const modelMessages = await convertToModelMessages(uiMessages);
 
-    let lastError: unknown = null;
-    for (const candidate of candidates) {
-      try {
-        const result = streamText({
-          model: candidate.model,
-          system: systemPrompt,
-          messages: modelMessages,
-          tools: mcpSession.tools,
-          stopWhen: stepCountIs(8),
-          onFinish: async () => {
-            await mcpSession.close();
-          },
-          onError: async () => {
-            await mcpSession.close();
-          },
-        });
+    // Real async fallback: iterate through candidates inside a single UI stream
+    // so HTTP 429 / quota / timeout errors during generation fall back cleanly
+    // before any text/tool output is emitted to the client.
+    const stream = createUIMessageStream({
+      execute: async ({ writer }) => {
+        let lastError: unknown = null;
+        try {
+          for (const candidate of candidates) {
+            let emittedOutput = false;
+            try {
+              const result = streamText({
+                model: candidate.model,
+                system: systemPrompt,
+                messages: modelMessages,
+                tools: mcpSession.tools,
+                stopWhen: stepCountIs(8),
+                abortSignal: req.signal,
+              });
 
-        // Trigger the UI stream response; if the provider errors synchronously
-        // during setup we fall through to the fallback model.
-        return result.toUIMessageStreamResponse();
-      } catch (err) {
-        lastError = err;
-        console.warn(
-          `[Genie] Model ${candidate.provider}/${candidate.id} failed, trying fallback...`,
-          err,
-        );
-      }
-    }
+              const reader = result.toUIMessageStream().getReader();
+              while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                if (
+                  value.type === "text-delta" ||
+                  value.type === "tool-input-start"
+                ) {
+                  emittedOutput = true;
+                }
+                writer.write(value);
+              }
+              return;
+            } catch (err) {
+              lastError = err;
+              if (emittedOutput) {
+                throw err;
+              }
+              console.warn(
+                `[Genie] Model ${candidate.provider}/${candidate.id} failed before output; trying fallback...`,
+                err,
+              );
+            }
+          }
+          throw lastError ?? new Error("All configured LLM providers failed.");
+        } finally {
+          await mcpSession.close();
+        }
+      },
+    });
 
-    await mcpSession.close();
-    throw lastError ?? new Error("All configured LLM providers failed.");
+    return createUIMessageStreamResponse({ stream });
   } catch (err) {
     if (mcpClose) {
       await mcpClose().catch(() => {});

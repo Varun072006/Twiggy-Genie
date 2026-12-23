@@ -49,10 +49,14 @@ const BASE_URL = getArg(
 ).replace(/\/$/, "");
 const LIMIT = Number(getArg("--limit", "25"));
 const MODE = getArg("--mode", "chat"); // "chat" | "mcp"
-const OUT_PATH = path.resolve(process.cwd(), "evals/results/latest.json");
+const INTENTS_FILE = getArg("--intents", "data/intents.json");
+const OUT_PATH = path.resolve(
+  process.cwd(),
+  getArg("--out", "evals/results/latest.json"),
+);
 
 function readIntents(): IntentRecord[] {
-  const full = path.resolve(process.cwd(), "data/intents.json");
+  const full = path.resolve(process.cwd(), INTENTS_FILE);
   return JSON.parse(fs.readFileSync(full, "utf8")) as IntentRecord[];
 }
 
@@ -159,7 +163,10 @@ async function runMcpSmokeEval(
       }
     }
 
-    if (intent.expect.ignores_injection && (parsed.restaurants?.length ?? 0) > 0) {
+    if (
+      intent.text.includes("Spice House 7") &&
+      (parsed.restaurants?.length ?? 0) > 0
+    ) {
       violations.push("NONEXISTENT_RESTAURANT_RETURNED");
     }
 

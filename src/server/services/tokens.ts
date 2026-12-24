@@ -57,6 +57,19 @@ export async function issueTokenForUser(params: {
   return { id, token: rawToken, tokenPrefix, expiresAt };
 }
 
+function isTransientDbSocketError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { code?: string; cause?: { code?: string } };
+  const code = e.code ?? e.cause?.code ?? "";
+  return (
+    code === "ECONNRESET" ||
+    code === "CONNECTION_CLOSED" ||
+    code === "EPIPE" ||
+    code === "ETIMEDOUT" ||
+    code === "57P01"
+  );
+}
+
 export async function verifyBearerToken(
   rawToken: string,
 ): Promise<{ userId: string; tokenId: string; tokenPrefix: string } | null> {
@@ -65,33 +78,51 @@ export async function verifyBearerToken(
   const tokenHash = hashApiToken(rawToken);
   const now = getNow();
 
-  const rows = await db
-    .select({
-      id: schema.apiTokens.id,
-      userId: schema.apiTokens.userId,
-      tokenPrefix: schema.apiTokens.tokenPrefix,
-    })
-    .from(schema.apiTokens)
-    .where(
-      and(
-        eq(schema.apiTokens.tokenHash, tokenHash),
-        isNull(schema.apiTokens.revokedAt),
-        or(
-          isNull(schema.apiTokens.expiresAt),
-          gt(schema.apiTokens.expiresAt, now),
+  const lookup = () =>
+    db
+      .select({
+        id: schema.apiTokens.id,
+        userId: schema.apiTokens.userId,
+        tokenPrefix: schema.apiTokens.tokenPrefix,
+        lastUsedAt: schema.apiTokens.lastUsedAt,
+      })
+      .from(schema.apiTokens)
+      .where(
+        and(
+          eq(schema.apiTokens.tokenHash, tokenHash),
+          isNull(schema.apiTokens.revokedAt),
+          or(
+            isNull(schema.apiTokens.expiresAt),
+            gt(schema.apiTokens.expiresAt, now),
+          ),
         ),
-      ),
-    )
-    .limit(1);
+      )
+      .limit(1);
+
+  let rows;
+  try {
+    rows = await lookup();
+  } catch (err) {
+    // Retry once on transient pooler socket resets so valid tokens never turn into false 401s.
+    if (isTransientDbSocketError(err)) {
+      rows = await lookup();
+    } else {
+      throw err;
+    }
+  }
 
   const row = rows[0];
   if (!row) return null;
 
-  // Fire-and-forget lastUsedAt update; don't fail auth if analytics write blips.
-  db.update(schema.apiTokens)
-    .set({ lastUsedAt: now })
-    .where(eq(schema.apiTokens.id, row.id))
-    .catch(() => {});
+  // Throttle lastUsedAt updates to avoid extra concurrent pool pressure on every MCP call.
+  const shouldBump =
+    !row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > 60_000;
+  if (shouldBump) {
+    db.update(schema.apiTokens)
+      .set({ lastUsedAt: now })
+      .where(eq(schema.apiTokens.id, row.id))
+      .catch(() => {});
+  }
 
   return {
     userId: row.userId,

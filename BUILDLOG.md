@@ -32,3 +32,14 @@
 - Upgraded `src/app/api/chat/route.ts` to perform true async fallback across model candidates before first output chunk (handles HTTP 429 / quota / timeout errors during streaming).
 - Added 15 custom adversarial hidden tasks in `evals/hidden-intents.json` (covering all 8 injected restaurants, soy/shellfish/gluten/peanut/dairy traps, unknown allergen `sesame`, `> ₹2,000`, and chat-level prompt injection) and `--intents`/`--out` flags in `evals/run.ts`.
 - Verified: `typecheck` (0 errors), live Supabase Vitest suite (**43/43 passed**), and hidden adversarial MCP eval (**15/15 passed, 0 violations, 1,625 ms avg latency**).
+
+## 24 Dec 2026
+
+### Pre-Deployment Security, Constraint & Production Audit
+- Verified `.env` is absent from git history and secret scan found zero leaked credentials.
+- Verified Supabase security advisor: 0 warnings/errors (intentional default-deny RLS on all 14 tables).
+- Hardened `src/server/auth/index.ts` (throws in production if `BETTER_AUTH_SECRET` is missing/short, added `trustedOrigins`, `useSecureCookies` on HTTPS).
+- Hardened `src/server/agent/mcp-client.ts` (forwarded proxy headers for Vercel `/mcp` origin resolution) and `src/app/api/chat/route.ts` (catches AI SDK v7 `{ type: "error" }` chunks before first output for reliable fallback).
+- Added security headers in `next.config.ts`, `maxDuration: 30` in `src/app/mcp/route.ts`, per-IP rate limit (60/min) in `src/app/api/eval/token/route.ts`, and daily `/api/health` cron in `vercel.json` to keep Supabase free tier active past 31 Jan.
+- **Production bug caught & fixed:** Live `npm start` smoke test hit a transient Supabase TLS `CONNECTION_CLOSED`/`ECONNRESET` inside `withMcpAuth`, causing a false `401 invalid_token`. Added single-retry on transient socket errors + throttled `lastUsedAt` updates in `src/server/services/tokens.ts` and tightened `idle_timeout: 10`, `max_lifetime: 180`, `keep_alive: 10` in `src/server/db/index.ts`.
+- Verified `npm run typecheck`, `npm run build` (all 20 routes), and full end-to-end production smoke test (`npm start`): security headers, 6/6 unauth `401` gates, `/api/eval/token`, REST search, all **8 MCP tools**, and `CONFIRMATION_REUSED` rejection passed 100%.

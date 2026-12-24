@@ -30,10 +30,11 @@ export function getDb(): DbClient {
     prepare: false,
     // Keep serverless connection footprint small.
     max: process.env.VERCEL ? 1 : 5,
-    idle_timeout: 20,
-    max_lifetime: 300,
+    // Recycle idle connections quickly so Supabase pooler doesn't drop them mid-request.
+    idle_timeout: 10,
+    max_lifetime: 180,
     connect_timeout: 15,
-    keep_alive: 15,
+    keep_alive: 10,
     ...(isLocal ? {} : { ssl: "require" }),
   });
 

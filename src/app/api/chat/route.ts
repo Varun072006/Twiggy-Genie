@@ -128,6 +128,7 @@ export async function POST(req: Request) {
     const mcpSession = await connectGenieMcpSession({
       userId: user.userId,
       requestUrl: req.url,
+      requestHeaders: req.headers,
       bearerToken: user.rawBearerToken,
     });
     mcpClose = mcpSession.close;
@@ -167,9 +168,14 @@ export async function POST(req: Request) {
               });
 
               const reader = result.toUIMessageStream().getReader();
+              let streamErrorText: string | null = null;
               while (true) {
                 const { value, done } = await reader.read();
                 if (done) break;
+                if (value.type === "error" && !emittedOutput) {
+                  streamErrorText = value.errorText || "Model stream error";
+                  break;
+                }
                 if (
                   value.type === "text-delta" ||
                   value.type === "tool-input-start"
@@ -177,6 +183,13 @@ export async function POST(req: Request) {
                   emittedOutput = true;
                 }
                 writer.write(value);
+              }
+              if (streamErrorText !== null) {
+                lastError = new Error(streamErrorText);
+                console.warn(
+                  `[Genie] Model ${candidate.provider}/${candidate.id} emitted error before output (${streamErrorText}); trying fallback...`,
+                );
+                continue;
               }
               return;
             } catch (err) {

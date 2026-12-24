@@ -4,6 +4,7 @@ import { verifyBearerToken } from "@/server/services/tokens";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const mcpHandler = createMcpHandler(
   (server) => {

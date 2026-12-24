@@ -10,8 +10,41 @@ const evalTokenBodySchema = z.object({
   budget: z.number().int().positive().max(100000).nullable().optional(),
 });
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 60;
+const ipBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(req: Request): boolean {
+  const fwd = req.headers.get("x-forwarded-for");
+  const ip = fwd?.split(",")[0]?.trim() || "local";
+  const now = Date.now();
+  const bucket = ipBuckets.get(ip);
+  if (!bucket || bucket.resetAt <= now) {
+    ipBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (bucket.count >= RATE_LIMIT_MAX) {
+    return false;
+  }
+  bucket.count++;
+  return true;
+}
+
 export async function POST(req: Request) {
   try {
+    if (!checkRateLimit(req)) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many eval token requests. Please retry shortly.",
+            hint: "Limit is 60 tokens/minute per IP.",
+          },
+        },
+        { status: 429 },
+      );
+    }
+
     const requiredSecret = process.env.EVAL_TOKEN_SECRET;
     if (requiredSecret) {
       const provided = req.headers.get("x-eval-secret");

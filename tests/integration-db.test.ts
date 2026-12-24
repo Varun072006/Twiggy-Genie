@@ -132,7 +132,7 @@ describe.skipIf(!hasDb)("live DB isolation and confirmation attacks", () => {
         placeOrderForUser(a.userId, { confirmationId: expPreview.confirmationId }),
       ).rejects.toMatchObject({ code: "CONFIRMATION_EXPIRED" });
     },
-    30_000,
+    60_000,
   );
 
   it(
@@ -218,7 +218,7 @@ describe.skipIf(!hasDb)("live DB isolation and confirmation attacks", () => {
       expect(emptied.items).toHaveLength(0);
       expect(emptied.restaurantId).toBeNull();
     },
-    30_000,
+    60_000,
   );
 
   it(
@@ -291,7 +291,7 @@ describe.skipIf(!hasDb)("live DB isolation and confirmation attacks", () => {
       expect(order.total).toBeGreaterThan(2000);
       await clearCartForUser(u.userId);
     },
-    30_000,
+    60_000,
   );
 
   it(

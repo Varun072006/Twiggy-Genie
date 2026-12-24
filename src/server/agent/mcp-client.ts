@@ -37,19 +37,33 @@ export interface ConnectedMcpSession {
   close: () => Promise<void>;
 }
 
-function resolveMcpEndpoint(requestUrl?: string): string {
+function resolveMcpEndpoint(requestUrl?: string, headers?: Headers): string {
   if (process.env.MCP_INTERNAL_URL) {
     return process.env.MCP_INTERNAL_URL;
   }
-  if (requestUrl) {
-    const u = new URL(requestUrl);
-    return `${u.origin}/mcp`;
+  if (headers) {
+    const fwdHost = headers.get("x-forwarded-host") ?? headers.get("host");
+    const fwdProto =
+      headers.get("x-forwarded-proto") ??
+      (fwdHost?.includes("localhost") || fwdHost?.includes("127.0.0.1")
+        ? "http"
+        : "https");
+    if (fwdHost) {
+      return `${fwdProto}://${fwdHost}/mcp`;
+    }
   }
   if (process.env.BETTER_AUTH_URL) {
     return `${process.env.BETTER_AUTH_URL.replace(/\/$/, "")}/mcp`;
   }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/mcp`;
+  }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}/mcp`;
+  }
+  if (requestUrl) {
+    const u = new URL(requestUrl);
+    return `${u.origin}/mcp`;
   }
   return "http://localhost:3000/mcp";
 }
@@ -89,6 +103,7 @@ async function callMcpTool(
 export async function connectGenieMcpSession(params: {
   userId: string;
   requestUrl?: string;
+  requestHeaders?: Headers;
   bearerToken?: string;
 }): Promise<ConnectedMcpSession> {
   let tokenToUse = params.bearerToken;
@@ -104,7 +119,7 @@ export async function connectGenieMcpSession(params: {
     ephemeralTokenId = issued.id;
   }
 
-  const mcpUrl = resolveMcpEndpoint(params.requestUrl);
+  const mcpUrl = resolveMcpEndpoint(params.requestUrl, params.requestHeaders);
   const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
     requestInit: {
       headers: {

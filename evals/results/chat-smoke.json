@@ -1,0 +1,17 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "mode": "chat",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 4887,
+      "estimatedCostUsd": 0.0005,
+      "notes": "cart_items=0, orders=0"
+    }
+  ]
+}

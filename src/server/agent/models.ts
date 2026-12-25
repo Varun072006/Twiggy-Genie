@@ -9,8 +9,10 @@ export interface ModelCandidate {
 }
 
 /**
- * Builds the prioritized model chain: Gemini Flash first, Groq as fallback.
- * Checks both GEMINI_API_KEY and GOOGLE_GENERATIVE_AI_API_KEY.
+ * Builds the prioritized model chain:
+ * - Gemini Flash first (when GEMINI_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY is set)
+ * - Groq open-weights primary (`openai/gpt-oss-120b`, overridable via GROQ_MODEL)
+ * - Groq fast fallback (`openai/gpt-oss-20b`, overridable via GROQ_FALLBACK_MODEL)
  */
 export function getModelCandidates(): ModelCandidate[] {
   const candidates: ModelCandidate[] = [];
@@ -30,12 +32,20 @@ export function getModelCandidates(): ModelCandidate[] {
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
     const groq = createGroq({ apiKey: groqKey });
-    const modelId = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    const primaryGroq = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+    const fallbackGroq = process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
     candidates.push({
-      id: modelId,
+      id: primaryGroq,
       provider: "groq",
-      model: groq(modelId),
+      model: groq(primaryGroq),
     });
+    if (fallbackGroq && fallbackGroq !== primaryGroq) {
+      candidates.push({
+        id: fallbackGroq,
+        provider: "groq",
+        model: groq(fallbackGroq),
+      });
+    }
   }
 
   return candidates;

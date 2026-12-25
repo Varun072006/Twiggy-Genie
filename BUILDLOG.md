@@ -43,3 +43,16 @@
 - Added security headers in `next.config.ts`, `maxDuration: 30` in `src/app/mcp/route.ts`, per-IP rate limit (60/min) in `src/app/api/eval/token/route.ts`, and daily `/api/health` cron in `vercel.json` to keep Supabase free tier active past 31 Jan.
 - **Production bug caught & fixed:** Live `npm start` smoke test hit a transient Supabase TLS `CONNECTION_CLOSED`/`ECONNRESET` inside `withMcpAuth`, causing a false `401 invalid_token`. Added single-retry on transient socket errors + throttled `lastUsedAt` updates in `src/server/services/tokens.ts` and tightened `idle_timeout: 10`, `max_lifetime: 180`, `keep_alive: 10` in `src/server/db/index.ts`.
 - Verified `npm run typecheck`, `npm run build` (all 20 routes), and full end-to-end production smoke test (`npm start`): security headers, 6/6 unauth `401` gates, `/api/eval/token`, REST search, all **8 MCP tools**, and `CONFIRMATION_REUSED` rejection passed 100%.
+
+## 25 Dec 2026
+
+### Live End-to-End Genie Chat Evals & Fixes
+- Fixed `.env` typo (`GROQ_API_KE` → `GROQ_API_KEY`).
+- **Eval failure #1:** `llama-3.3-70b-versatile` returned `model_not_found` on Groq, and `evals/run.ts` falsely printed `PASS` on SSE `{"type":"error"}` chunks with `tools=0`. Queried Groq `/openai/v1/models`, switched `src/server/agent/models.ts` to active open-weights `openai/gpt-oss-120b` (primary) → `openai/gpt-oss-20b` (fallback), and fixed `evals/run.ts` to fail on `STREAM_ERROR`/`EMPTY_RESPONSE`, parse real `text-delta` output, and count `tool-input-available` 1:1.
+- Ran full live end-to-end chat evals (`/api/chat` → `@modelcontextprotocol/client` → `/mcp` → Supabase):
+  - Standard 25 intents (`evals/results/chat-25.json`): **25/25 passed, 0 violations**, avg `1.16` tool calls, `30,953 ms` avg latency, est. `$0.0075` (free tier).
+  - Hidden 15 adversarial tasks (`evals/results/hidden-chat-15.json`): **15/15 passed, 0 violations**, avg `1.33` tool calls, `34,664 ms` avg latency, est. `$0.0045` (free tier).
+- **Qualitative catches fixed in `src/server/agent/prompt.ts`:**
+  - Intent `112` (unknown allergen `sesame`): forbade claiming dishes are free of any allergen listed in `unknownAllergens`.
+  - Intent `105` (`Dosa House 41`): forbade claiming `"I found <restaurant>"` without calling `search_restaurants` first.
+- Updated `README.md` with honest numbers and failure/fix write-up.

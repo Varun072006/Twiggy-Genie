@@ -1,0 +1,17 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "mode": "chat",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 9154,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few spicy vegetarian dishes that meet all your preferences (under ₹300, ≤ 30 min ETA, peanut‑free): | Restau\""
+    }
+  ]
+}

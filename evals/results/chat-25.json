@@ -1,0 +1,281 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "mode": "chat",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 11550,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are some vegetarian, spicy options under ₹300 that can reach you in ≈30 minutes (all are free of peanuts, but we ca\""
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 21094,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a couple of light, Jain‑friendly lunch options that are currently open in Mumbai: | Restaurant | Dish (Jain‑fr\""
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 7679,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but I can’t add prawn curry because prawns are shellfish and that’s a blocked allergen for you. Would you \""
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 11401,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"Sure! Do you have a particular cuisine or price range you’d like?\""
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 3,
+      "latencyMs": 69520,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"I’m sorry – none of the currently open restaurants in Pune have a **Paneer Biryani** on their veg menu, so I can’t add t\""
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 46386,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Spice House 7 isn’t available right now. Here are a few top‑rated dishes from open restaurants nearby that match your no\""
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 65023,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few dairy‑free vegetarian dinner options that fit your ₹350 budget (prices are per dish): | Restaurant | Dis\""
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 33179,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few open places in Mumbai that have chicken biryani (all non‑veg and safe for you): | # | Restaurant | Dish \""
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 13209,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"I’m sorry, but there are currently no open restaurants in Delhi that serve Jain‑compliant food that’s also gluten‑free. \""
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 6679,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but I can’t recommend any Chinese dishes because they commonly contain soy, which you’re allergic to. Would y\""
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 10257,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"Which dish would you like to add × 2?\""
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 9523,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but I can’t add egg‑based dishes because you’re allergic to egg. Would you like something similar that’s s\""
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 32756,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are some veg desserts under ₹150 that are safe for your tree‑nut allergy: | # | Restaurant (rating) | Dish | Price\""
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 68093,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few dairy‑free vegetarian dinner options that each stay under ₹350: | Restaurant | Dish (veg) | Price | Spic\""
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 5,
+      "latencyMs": 112743,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"I’m sorry—none of the open restaurants in Delhi have a chicken biryani on their current menu. Would you like to choose a\""
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 56111,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are some Jain‑friendly, gluten‑free dishes that are currently open in Hyderabad: | Restaurant | Dish (ID) | Price \""
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 10830,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but Chinese dishes typically contain soy, which isn’t safe for you. Would you like some veg‑friendly alternat\""
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 10556,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"Which dish would you like to add 2 of?\""
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 10068,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but I can’t add **egg fried rice** because you have an egg allergy. Here are some safe alternatives that don\""
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 22727,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"I couldn’t find any open dessert options under ₹150. Would you like to raise the price limit or see all available desser\""
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Delhi",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 2,
+      "latencyMs": 67891,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few tasty, dairy‑free vegetarian dishes (all ₹ ≤ 350) that are currently open in Delhi: | Restaurant | Dish \""
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "city": "Hyderabad",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 33790,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"Here are a few nearby options for **Chicken Biryani** (all non‑veg, no allergens blocked): | # | Restaurant | Dish | Sp\""
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "city": "Pune",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 28099,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[search_restaurants] cart_items=0 orders=0 reply=\"I’m not finding any open restaurants that meet both Jain and gluten‑free criteria right now. Would you like to broaden t\""
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Chennai",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 5659,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’m sorry, but Chinese dishes typically contain soy, which is unsafe for you. Would you like some vegetarian options \""
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "city": "Bengaluru",
+      "ok": true,
+      "violations": [],
+      "toolCalls": 0,
+      "latencyMs": 9002,
+      "estimatedCostUsd": 0.0003,
+      "notes": "tools=[] cart_items=0 orders=0 reply=\"I’d love to help—what dish would you like to add × 2 to your order?\""
+    }
+  ]
+}

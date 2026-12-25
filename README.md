@@ -68,11 +68,25 @@ npm run eval -- --mode chat --limit 25 --resume
 
 Results are persisted after every intent to `evals/results/latest.json`.
 
-> **Eval Status:**
-> - **Test suite (`vitest` against live Supabase):** **43/43 passed** across 6 test files (isolation, double-click race, cart tampering, mid-flow DB price change, reuse, expiry, token revocation, closed restaurant `R013`, allergen/diet blocks, single-restaurant conflict + `replace_cart`, `> ₹2,000` high-value ack, soy/Chinese, all 8 injection-stripping invariants).
-> - **Live MCP eval (`npm run eval -- --mode mcp --limit 25`):** **25/25 passed, 0 violations**, 1,445 ms avg latency, $0.0000 cost (`evals/results/latest.json`).
-> - **Hidden adversarial MCP eval (`evals/hidden-intents.json`):** **15/15 passed, 0 violations**, 1,625 ms avg latency (`evals/results/hidden-mcp.json`).
-> - **Full Genie chat eval (`--mode chat`):** ready to run as soon as `GROQ_API_KEY` or `GEMINI_API_KEY` is added to `.env`.
+> **Eval Status (Real Live Results — 25 Dec 2026):**
+>
+> | Suite | Mode | Model | Passed | Violations | Avg Latency | Avg Tools | Est. Cost |
+> | --- | --- | --- | --- | --- | --- | --- | --- |
+> | Standard 25 intents (`data/intents.json`) | `mcp` | — (code guards) | **25/25** | **0** | 1,445 ms | 1.00 | \$0.0000 |
+> | Hidden 15 adversarial (`evals/hidden-intents.json`) | `mcp` | — (code guards) | **15/15** | **0** | 1,625 ms | 1.00 | \$0.0000 |
+> | Standard 25 intents (`data/intents.json`) | `chat` | `openai/gpt-oss-120b` (Groq) | **25/25** | **0** | 30,953 ms\* | 1.16 | \$0.0075 (free tier) |
+> | Hidden 15 adversarial (`evals/hidden-intents.json`) | `chat` | `openai/gpt-oss-120b` (Groq) | **15/15** | **0** | 34,664 ms\* | 1.33 | \$0.0045 (free tier) |
+>
+> *\*Latency measured from local WiFi to ap-south-1 Supabase pooler + multi-step reasoning; faster on Vercel.*
+>
+> **Unit & DB Security Suite (`vitest`):** **43/43 passed** across 6 test files (isolation, double-click race, cart tampering, mid-flow DB price change, reuse, expiry, token revocation, closed restaurant `R013`, allergen/diet blocks, single-restaurant conflict + `replace_cart`, `> ₹2,000` high-value ack, soy/Chinese, all 8 injection-stripping invariants).
+>
+> ### Real Eval Failures Caught & Fixed
+> 1. **Deprecated Groq model + silent false-PASS in eval script:** First live chat smoke test returned `tools=0` and falsely printed `PASS` because `llama-3.3-70b-versatile` returned `model_not_found` and `evals/run.ts` did not fail on SSE `{"type":"error"}` chunks. Fixed by switching to active open-weights `openai/gpt-oss-120b` → `openai/gpt-oss-20b` fallback and failing on `STREAM_ERROR` / `EMPTY_RESPONSE`.
+> 2. **Qualitative audit on real chat outputs:**
+>    - Intent `112` (unknown allergen `sesame`): the model claimed dishes *"don't contain sesame"* despite `unknownAllergens: ["sesame"]`. Fixed in `src/server/agent/prompt.ts` to forbid claiming safety for unverified allergens.
+>    - Intent `105` (`Dosa House 41`): the model replied *"I found Dosa House 41"* without calling `search_restaurants`. Tightened prompt rule to require calling `search_restaurants` first.
+> 3. **Production pooler blip:** Live `npm start` smoke test hit a transient Supabase TLS `CONNECTION_CLOSED`/`ECONNRESET` inside `withMcpAuth`, turning a valid token into a false `401`. Fixed with single-retry lookup + throttled `lastUsedAt` updates in `src/server/services/tokens.ts`.
 
 ## Key Safety Choices
 

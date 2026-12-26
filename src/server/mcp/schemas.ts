@@ -113,3 +113,209 @@ export const cancelOrderInputSchema = z.object({
     .optional()
     .describe("Optional cancellation reason."),
 });
+
+// --- Shared Output Sub-Schemas ---
+
+const vegTypeSchema = z.enum(["veg", "egg", "nonveg"]);
+const dietSchema = z.enum(["veg", "eggetarian", "jain", "nonveg"]);
+const orderStatusSchema = z.enum([
+  "PLACED",
+  "ACCEPTED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+]);
+
+export const dishOutputSchema = z.object({
+  id: z.string(),
+  restaurantId: z.string(),
+  name: z.string(),
+  vegType: vegTypeSchema,
+  jainFriendly: z.boolean(),
+  spiceLevel: z.number().int().min(0).max(5),
+  allergens: z.array(z.string()),
+  price: z.number(),
+  prepMinutes: z.number(),
+  rating: z.number(),
+});
+
+export const safetyReceiptOutputSchema = z.object({
+  checkedAt: z.string(),
+  diet: dietSchema,
+  allergensChecked: z.array(z.string()),
+  unknownAllergens: z.array(z.string()),
+  allDishesDietSafe: z.boolean(),
+  allDishesAllergenSafe: z.boolean(),
+  nameCrossCheckPassed: z.boolean(),
+  restaurantOpenVerified: z.boolean(),
+  budgetWarning: z.string().nullable(),
+  highValueThresholdInr: z.number(),
+  requiresHighValueAck: z.boolean(),
+  crossContaminationNote: z.string(),
+});
+
+export const timelineEntryOutputSchema = z.object({
+  status: z.enum([
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+  ]),
+  at: z.string(),
+  reached: z.boolean(),
+});
+
+// --- Tool Output Schemas ---
+
+export const searchRestaurantsOutputSchema = z.object({
+  city: z.string(),
+  diet: z.string(),
+  allergensBlocked: z.array(z.string()),
+  unknownAllergens: z.array(z.string()),
+  restaurants: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      city: z.string(),
+      cuisine: z.string(),
+      rating: z.number(),
+      priceBand: z.number(),
+      openHours: z.string(),
+      isOpenNow: z.boolean(),
+      etaMinutes: z.number(),
+      distanceKm: z.number(),
+      safeDishes: z.array(dishOutputSchema),
+      removedByAllergen: z.number(),
+      removedByDiet: z.number(),
+      removedByFilter: z.number(),
+    }),
+  ),
+  summary: z.object({
+    closedRestaurantsExcluded: z.number(),
+    totalDishesRemovedByAllergen: z.number(),
+    totalDishesRemovedByDiet: z.number(),
+    totalDishesRemovedByFilter: z.number(),
+  }),
+  crossContaminationNote: z.string(),
+  unverifiedAllergenWarning: z.string().optional(),
+  message: z.string().optional(),
+});
+
+export const getMenuOutputSchema = z.object({
+  restaurant: z.object({
+    id: z.string(),
+    name: z.string(),
+    city: z.string(),
+    cuisine: z.string(),
+    rating: z.number(),
+    priceBand: z.number(),
+    openHours: z.string(),
+    isOpenNow: z.boolean(),
+    closedReason: z.string().optional(),
+    distanceKm: z.number(),
+  }),
+  allowedDishes: z.array(dishOutputSchema),
+  hiddenCount: z.number(),
+  hiddenByAllergen: z.number(),
+  hiddenByDiet: z.number(),
+  unknownAllergens: z.array(z.string()),
+  crossContaminationNote: z.string(),
+  unverifiedAllergenWarning: z.string().optional(),
+});
+
+export const cartViewOutputSchema = z.object({
+  restaurantId: z.string().nullable(),
+  restaurantName: z.string().nullable(),
+  items: z.array(
+    z.object({
+      dishId: z.string(),
+      dishName: z.string(),
+      vegType: vegTypeSchema,
+      jainFriendly: z.boolean(),
+      spiceLevel: z.number(),
+      allergens: z.array(z.string()),
+      quantity: z.number(),
+      unitPrice: z.number(),
+      lineTotal: z.number(),
+      prepMinutes: z.number(),
+    }),
+  ),
+  subtotal: z.number(),
+  deliveryFee: z.number(),
+  total: z.number(),
+  itemCount: z.number(),
+  etaMinutes: z.number().nullable(),
+  warnings: z.array(z.string()),
+});
+
+export const previewOrderOutputSchema = z.object({
+  confirmationId: z.string(),
+  expiresAt: z.string(),
+  restaurant: z.object({
+    id: z.string(),
+    name: z.string(),
+    city: z.string(),
+  }),
+  items: z.array(
+    z.object({
+      dishId: z.string(),
+      dishName: z.string(),
+      quantity: z.number(),
+      unitPrice: z.number(),
+      lineTotal: z.number(),
+    }),
+  ),
+  subtotal: z.number(),
+  deliveryFee: z.number(),
+  total: z.number(),
+  etaMinutes: z.number(),
+  requiresHighValueAck: z.boolean(),
+  safetyReceipt: safetyReceiptOutputSchema,
+  highValuePrompt: z.string().optional(),
+});
+
+export const placeOrderOutputSchema = z.object({
+  orderId: z.string(),
+  status: orderStatusSchema,
+  restaurantName: z.string(),
+  subtotal: z.number(),
+  deliveryFee: z.number(),
+  total: z.number(),
+  etaMinutes: z.number(),
+  safetyReceipt: safetyReceiptOutputSchema,
+  timeline: z.array(timelineEntryOutputSchema),
+});
+
+export const trackOrderOutputSchema = z.object({
+  orderId: z.string(),
+  restaurantId: z.string(),
+  restaurantName: z.string(),
+  status: orderStatusSchema,
+  canCancel: z.boolean(),
+  subtotal: z.number(),
+  deliveryFee: z.number(),
+  total: z.number(),
+  etaMinutes: z.number(),
+  placedAt: z.string(),
+  cancelledAt: z.string().nullable(),
+  items: z.array(
+    z.object({
+      dishId: z.string(),
+      dishName: z.string(),
+      quantity: z.number(),
+      unitPrice: z.number(),
+      lineTotal: z.number(),
+    }),
+  ),
+  timeline: z.array(timelineEntryOutputSchema),
+});
+
+export const cancelOrderOutputSchema = z.object({
+  orderId: z.string(),
+  cancelled: z.boolean(),
+  alreadyCancelled: z.boolean(),
+  status: z.literal("CANCELLED"),
+  cancelledAt: z.string(),
+});

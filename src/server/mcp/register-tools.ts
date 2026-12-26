@@ -18,11 +18,18 @@ import { logToolCall } from "@/server/services/tool-logs";
 import {
   addToCartInputSchema,
   cancelOrderInputSchema,
+  cancelOrderOutputSchema,
+  cartViewOutputSchema,
   getMenuInputSchema,
+  getMenuOutputSchema,
   placeOrderInputSchema,
+  placeOrderOutputSchema,
   previewOrderInputSchema,
+  previewOrderOutputSchema,
   searchRestaurantsInputSchema,
+  searchRestaurantsOutputSchema,
   trackOrderInputSchema,
+  trackOrderOutputSchema,
   viewCartInputSchema,
 } from "./schemas";
 
@@ -51,9 +58,10 @@ function getAuthenticatedUserId(ctx: ToolAuthContext): string {
   return userId;
 }
 
-function formatSuccess(payload: unknown) {
+function formatSuccess<T extends Record<string, unknown>>(payload: T) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(payload, null, 2) }],
+    structuredContent: payload,
   };
 }
 
@@ -88,7 +96,7 @@ function formatError(err: unknown) {
   };
 }
 
-async function runGuardedTool<T>(
+async function runGuardedTool<T extends Record<string, unknown>>(
   toolName: string,
   args: unknown,
   ctx: ToolAuthContext,
@@ -135,10 +143,11 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Search open restaurants in the user's city with dietary, allergen, price, rating, ETA, veg, and spice filters. Returns up to 3 safe dishes per restaurant, ETA, and removal counts.",
       inputSchema: searchRestaurantsInputSchema,
+      outputSchema: searchRestaurantsOutputSchema,
     },
     async (args, ctx) =>
-      runGuardedTool("search_restaurants", args, ctx, (userId) =>
-        searchRestaurantsForUser(userId, {
+      runGuardedTool("search_restaurants", args, ctx, async (userId) => ({
+        ...(await searchRestaurantsForUser(userId, {
           query: args.query,
           cuisine: args.cuisine,
           maxPrice: args.max_price,
@@ -146,8 +155,8 @@ export function registerTwiggyTools(server: McpServer) {
           maxEta: args.max_eta,
           veg: args.veg,
           minSpice: args.min_spice,
-        }),
-      ),
+        })),
+      })),
   );
 
   server.registerTool(
@@ -157,6 +166,7 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Fetch safe, allowed dishes for a restaurant filtered against the user's diet and allergens, along with hidden dish counts.",
       inputSchema: getMenuInputSchema,
+      outputSchema: getMenuOutputSchema,
     },
     async (args, ctx) =>
       runGuardedTool("get_menu", args, ctx, (userId) =>
@@ -171,15 +181,16 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Add or update a dish in the user's cart (quantity 0 removes it). Enforces allergen, diet, open-hours (IST), and single-restaurant rules. Returns updated cart and warnings.",
       inputSchema: addToCartInputSchema,
+      outputSchema: cartViewOutputSchema,
     },
     async (args, ctx) =>
-      runGuardedTool("add_to_cart", args, ctx, (userId) =>
-        addToCartForUser(userId, {
+      runGuardedTool("add_to_cart", args, ctx, async (userId) => ({
+        ...(await addToCartForUser(userId, {
           dishId: args.dish_id,
           quantity: args.quantity,
           replaceCart: args.replace_cart,
-        }),
-      ),
+        })),
+      })),
   );
 
   server.registerTool(
@@ -189,11 +200,12 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Return the user's current cart items, subtotal, delivery fee, total, ETA, and any warnings.",
       inputSchema: viewCartInputSchema,
+      outputSchema: cartViewOutputSchema,
     },
     async (args, ctx) =>
-      runGuardedTool("view_cart", args, ctx, (userId) =>
-        getCartViewForUser(userId),
-      ),
+      runGuardedTool("view_cart", args, ctx, async (userId) => ({
+        ...(await getCartViewForUser(userId)),
+      })),
   );
 
   server.registerTool(
@@ -203,6 +215,7 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Re-validate the cart and generate a single-use confirmation_id (valid 5 minutes), totals, ETA, and safety receipt. Orders strictly above ₹2,000 require high_value_ack: true when placing.",
       inputSchema: previewOrderInputSchema,
+      outputSchema: previewOrderOutputSchema,
     },
     async (args, ctx) =>
       runGuardedTool("preview_order", args, ctx, (userId) =>
@@ -217,6 +230,7 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Place the order using a valid, unexpired, single-use confirmation_id from preview_order. Re-checks hours, allergens, diet, cart fingerprint, and live prices. Requires high_value_ack: true above ₹2,000.",
       inputSchema: placeOrderInputSchema,
+      outputSchema: placeOrderOutputSchema,
     },
     async (args, ctx) =>
       runGuardedTool("place_order", args, ctx, (userId) =>
@@ -234,6 +248,7 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Get the current status and timestamp-computed timeline for one of the user's orders.",
       inputSchema: trackOrderInputSchema,
+      outputSchema: trackOrderOutputSchema,
     },
     async (args, ctx) =>
       runGuardedTool("track_order", args, ctx, (userId) =>
@@ -248,6 +263,7 @@ export function registerTwiggyTools(server: McpServer) {
       description:
         "Cancel one of the user's orders if it is still in PLACED or ACCEPTED status.",
       inputSchema: cancelOrderInputSchema,
+      outputSchema: cancelOrderOutputSchema,
     },
     async (args, ctx) =>
       runGuardedTool("cancel_order", args, ctx, (userId) =>

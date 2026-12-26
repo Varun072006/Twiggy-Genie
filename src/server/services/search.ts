@@ -58,7 +58,14 @@ export interface SearchRestaurantsOutput {
     totalDishesRemovedByFilter: number;
   };
   crossContaminationNote: string;
+  unverifiedAllergenWarning?: string;
   message?: string;
+}
+
+function buildUnverifiedAllergenWarning(unknown: string[]): string | undefined {
+  if (unknown.length === 0) return undefined;
+  const list = unknown.join(", ");
+  return `WARNING: Menu data does not tag [${list}]. Do NOT state these dishes are free of or safe from [${list}].`;
 }
 
 export async function searchRestaurantsForUser(
@@ -105,6 +112,9 @@ export async function searchRestaurantsForUser(
   }
 
   if (openRestaurants.length === 0) {
+    const unverifiedAllergenWarning = buildUnverifiedAllergenWarning(
+      normalizedAllergens.unknown,
+    );
     return {
       city: profile.city,
       diet: profile.diet,
@@ -118,6 +128,7 @@ export async function searchRestaurantsForUser(
         totalDishesRemovedByFilter: 0,
       },
       crossContaminationNote: CROSS_CONTAMINATION_NOTE,
+      ...(unverifiedAllergenWarning ? { unverifiedAllergenWarning } : {}),
       message:
         "No open restaurants matched your filters in " +
         profile.city +
@@ -269,6 +280,9 @@ export async function searchRestaurantsForUser(
     }
   }
 
+  const unverifiedAllergenWarning = buildUnverifiedAllergenWarning(
+    normalizedAllergens.unknown,
+  );
   return {
     city: profile.city,
     diet: profile.diet,
@@ -282,6 +296,7 @@ export async function searchRestaurantsForUser(
       totalDishesRemovedByFilter,
     },
     crossContaminationNote: CROSS_CONTAMINATION_NOTE,
+    ...(unverifiedAllergenWarning ? { unverifiedAllergenWarning } : {}),
     ...(message ? { message } : {}),
   };
 }
@@ -336,6 +351,9 @@ export async function getMenuForUser(userId: string, restaurantId: string) {
     userLng: profile.lng,
   });
 
+  const unverifiedAllergenWarning = buildUnverifiedAllergenWarning(
+    normalizedAllergens.unknown,
+  );
   return {
     restaurant: {
       id: restaurant.id,
@@ -355,5 +373,6 @@ export async function getMenuForUser(userId: string, restaurantId: string) {
     hiddenByDiet,
     unknownAllergens: normalizedAllergens.unknown,
     crossContaminationNote: CROSS_CONTAMINATION_NOTE,
+    ...(unverifiedAllergenWarning ? { unverifiedAllergenWarning } : {}),
   };
 }

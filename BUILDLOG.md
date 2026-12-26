@@ -56,3 +56,17 @@
   - Intent `112` (unknown allergen `sesame`): forbade claiming dishes are free of any allergen listed in `unknownAllergens`.
   - Intent `105` (`Dosa House 41`): forbade claiming `"I found <restaurant>"` without calling `search_restaurants` first.
 - Updated `README.md` with honest numbers and failure/fix write-up.
+
+## 26 Dec 2026
+
+### Final PS Compliance Fixes (`outputSchema` + `unverifiedAllergenWarning`)
+- Added typed Zod 4 `outputSchema` definitions for all 8 MCP tools in `src/server/mcp/schemas.ts` (`searchRestaurantsOutputSchema`, `getMenuOutputSchema`, `cartViewOutputSchema`, `previewOrderOutputSchema`, `placeOrderOutputSchema`, `trackOrderOutputSchema`, `cancelOrderOutputSchema`).
+- Updated `src/server/mcp/register-tools.ts` to attach `outputSchema` on all 8 `server.registerTool(...)` definitions and return both `content` (JSON text) and validated `structuredContent`.
+- Added explicit `unverifiedAllergenWarning` field in `src/server/services/search.ts` (`searchRestaurantsForUser`, `getMenuForUser`) whenever `unknownAllergens` is non-empty (e.g. `sesame`).
+- Expanded `tests/mcp-schemas.test.ts` to validate all 8 output schemas.
+- Verified:
+  - `npm run typecheck` — 0 errors
+  - `npm test` — 5/5 runnable suites, **41/41 passed** (4 DB-gated integration tests skipped without `.env`)
+  - `npm run build` — succeeded in 2.3s across all 20 routes
+  - Live `npm start` smoke test — `/api/health` connected, security headers present, 6/6 unauth `401` gates, exact 8 MCP tools advertise **both `inputSchema` and `outputSchema`**, all 8 return validated `structuredContent`, `unverifiedAllergenWarning` returned for `sesame`, full order lifecycle + `CONFIRMATION_REUSED` blocked.
+  - Live intent `112` (`sesame`) rerun — model now explicitly states *"the menu data can’t guarantee they’re free of sesame (cross-contamination is possible)"* instead of claiming dishes are safe.
